@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocket Money Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="bg-shapes" aria-hidden="true">
+    <span class="blob blob-1"></span>
+    <span class="blob blob-2"></span>
+    <span class="blob blob-3"></span>
+    <span class="blob blob-4"></span>
+  </div>
+
+  <main class="page">
+    <section class="calculator-card" aria-labelledby="app-title">
+      <header class="card-header">
+        <div class="emoji-picker-wrap">
+          <button
+            type="button"
+            id="emoji-picker-btn"
+            class="piggy-badge"
+            aria-expanded="false"
+            aria-controls="emoji-picker-tray"
+            aria-label="Pick an emoji for what you want to buy"
+          >
+            <span id="selected-emoji" aria-hidden="true">🐷</span>
+            <span class="badge-edit-dot" aria-hidden="true">✏️</span>
+          </button>
+          <p class="emoji-hint">Tap the icon to pick your item emoji!</p>
+
+          <div
+            id="emoji-picker-tray"
+            class="emoji-picker-tray"
+            role="dialog"
+            aria-label="Choose an emoji"
+            hidden
+          >
+            <div class="emoji-grid" id="emoji-grid"></div>
+            <div class="custom-emoji-row">
+              <input
+                id="custom-emoji-input"
+                type="text"
+                maxlength="8"
+                placeholder="Or type any emoji 😊"
+                aria-label="Type a custom emoji"
+              />
+              <button type="button" id="custom-emoji-btn" class="custom-emoji-btn">
+                Use
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <h1 id="app-title">Pocket-Money Calculator</h1>
+        <p class="subtitle">Find out how many weeks until you can buy what you want!</p>
+
+        <div class="header-controls">
+          <div class="currency-bar">
+            <label for="currency-select" class="currency-label">
+              <span aria-hidden="true">💱</span>
+              <span>Currency:</span>
+            </label>
+            <select id="currency-select" class="currency-select" aria-label="Choose currency">
+              <option value="$" selected>$ USD</option>
+              <option value="£">£ GBP</option>
+              <option value="€">€ EUR</option>
+              <option value="A$">A$ AUD</option>
+              <option value="C$">C$ CAD</option>
+              <option value="NZ$">NZ$ NZD</option>
+              <option value="S$">S$ SGD</option>
+              <option value="¥">¥ JPY</option>
+              <option value="₹">₹ INR</option>
+              <option value="₩">₩ KRW</option>
+            </select>
+          </div>
+
+          <div class="theme-bar" role="group" aria-label="Choose colour theme">
+            <span class="theme-label">
+              <span aria-hidden="true">🎨</span>
+              <span>Theme:</span>
+            </span>
+            <div class="theme-swatches" id="theme-swatches">
+              <button
+                type="button"
+                class="theme-swatch is-selected"
+                data-theme="candy"
+                aria-label="Candy Rainbow theme"
+                title="Candy Rainbow"
+                aria-pressed="true"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="ocean"
+                aria-label="Ocean Splash theme"
+                title="Ocean Splash"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="sunny"
+                aria-label="Sunny Lemonade theme"
+                title="Sunny Lemonade"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="mint"
+                aria-label="Minty Forest theme"
+                title="Minty Forest"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="button"
+                class="theme-swatch"
+                data-theme="galaxy"
+                aria-label="Grape Galaxy theme"
+                title="Grape Galaxy"
+                aria-pressed="false"
+              ></button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="goal-tabs-section" aria-label="Savings goals">
+        <div id="goal-tabs-list" class="goal-tabs-list" role="tablist"></div>
+        <button type="button" id="add-goal-btn" class="btn-add-goal">
+          <span aria-hidden="true">+</span>
+          <span>New goal</span>
+        </button>
+      </div>
+
+      <form id="calculator-form" class="calc-form" novalidate>
+        <div class="field-group field-item">
+          <label for="item-name">
+            <span class="field-icon" id="item-field-icon" aria-hidden="true">🎁</span>
+            <span>What do you want to buy?</span>
+          </label>
+          <input
+            id="item-name"
+            name="itemName"
+            type="text"
+            placeholder="e.g., Lego set, skateboard, video game"
+            autocomplete="off"
+            maxlength="60"
+            required
+          />
+        </div>
+
+        <div class="field-group field-cost">
+          <label for="item-cost">
+            <span class="field-icon" aria-hidden="true">🏷️</span>
+            <span>How much does it cost?</span>
+          </label>
+          <div class="money-input-wrap">
+            <span class="currency-prefix" aria-hidden="true">$</span>
+            <input
+              id="item-cost"
+              name="itemCost"
+              type="number"
+              inputmode="decimal"
+              min="0.01"
+              step="0.01"
+              placeholder="25.00"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="field-group field-saved">
+            <label for="money-saved">
+              <span class="field-icon" aria-hidden="true">🪙</span>
+              <span>Money you already have</span>
+            </label>
+            <div class="money-input-wrap">
+              <span class="currency-prefix" aria-hidden="true">$</span>
+              <input
+                id="money-saved"
+                name="moneySaved"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                placeholder="5.00"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group field-weekly">
+            <label for="weekly-save">
+              <span class="field-icon" aria-hidden="true">📅</span>
+              <span>Saved every week</span>
+            </label>
+            <div class="money-input-wrap">
+              <span class="currency-prefix" aria-hidden="true">$</span>
+              <input
+                id="weekly-save"
+                name="weeklySave"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="0.01"
+                placeholder="4.00"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+        <div class="actions">
+          <button type="submit" id="calculate-btn" class="btn-calculate">
+            <span>Calculate!</span>
+            <span class="btn-sparkle" aria-hidden="true">✨</span>
+          </button>
+          <button type="button" id="reset-btn" class="btn-reset" hidden>
+            Clear
+          </button>
+        </div>
+      </form>
+
+      <section
+        id="result-panel"
+        class="result-panel"
+        aria-live="polite"
+        hidden
+      >
+        <div class="result-badge" id="result-emoji" aria-hidden="true">🎉</div>
+        <h2 id="result-headline" class="result-headline"></h2>
+        <p id="result-detail" class="result-detail"></p>
+
+        <div class="progress-wrap" id="progress-wrap">
+          <div class="progress-labels">
+            <span id="progress-saved-label"></span>
+            <span id="progress-percent-label"></span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-role">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="week-pills" class="week-pills" aria-label="Weekly savings steps"></div>
+
+        <div id="whatif-box" class="whatif-box" hidden>
+          <div class="whatif-header">
+            <span class="whatif-title">
+              💡 What if you saved <strong id="whatif-extra-label">$0</strong> more a week?
+            </span>
+          </div>
+
+          <input
+            id="whatif-slider"
+            class="whatif-slider"
+            type="range"
+            min="0"
+            max="20"
+            step="1"
+            value="0"
+            aria-label="Extra money saved per week"
+          />
+
+          <div class="whatif-quick-row" id="whatif-quick-row">
+            <button type="button" class="whatif-chip" data-boost="1">+$1</button>
+            <button type="button" class="whatif-chip" data-boost="2">+$2</button>
+            <button type="button" class="whatif-chip" data-boost="5">+$5</button>
+            <button type="button" class="whatif-chip" data-boost="10">+$10</button>
+          </div>
+
+          <p id="whatif-advice" class="whatif-advice"></p>
+
+          <button type="button" id="apply-boost-btn" class="btn-apply-boost" hidden>
+            Use <span id="apply-boost-amount"></span>/week! ✨
+          </button>
+        </div>
+      </section>
+
+      <section class="tips-card" aria-labelledby="tips-heading">
+        <div class="tips-header">
+          <h2 id="tips-heading" class="tips-heading">
+            <span aria-hidden="true">🌟</span>
+            <span>Saving Tips</span>
+          </h2>
+          <div class="tips-controls">
+            <button type="button" id="next-tip-btn" class="btn-tip-action">
+              Next tip 🎲
+            </button>
+            <button
+              type="button"
+              id="toggle-all-tips-btn"
+              class="btn-tip-toggle"
+              aria-expanded="false"
+              aria-controls="all-tips-list"
+            >
+              See all
+            </button>
+          </div>
+        </div>
+
+        <div id="featured-tip" class="featured-tip">
+          <span id="featured-tip-emoji" class="featured-tip-emoji" aria-hidden="true">🐷</span>
+          <div class="featured-tip-body">
+            <p id="featured-tip-title" class="featured-tip-title"></p>
+            <p id="featured-tip-text" class="featured-tip-text"></p>
+          </div>
+        </div>
+
+        <ul id="all-tips-list" class="all-tips-list" hidden></ul>
+      </section>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
